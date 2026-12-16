@@ -13,15 +13,114 @@
   --font-manrope: var(--font-manrope);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The design is light-only, so the page stays light even when the OS is in dark mode.
+   dark: utilities only apply under an explicit .dark class, which the site never sets. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Frosted glass (Figma "Glass": white 10%, frost 8, light from the top).
+   Neutral on purpose: it blurs what is behind it but does not boost its colours. */
+.glass {
+  background-color: rgb(255 255 255 / 0.1);
+  /* frost 8 ≈ 16px blur; no saturate/brightness boost */
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  /* light from the top/left: bright rim on those edges, weaker opposite rim, soft inner glow */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 1px 0 0 rgb(255 255 255 / 0.25),
+    inset 0 -1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 15px rgb(255 255 255 / 0.1);
+}
+
+/* Client logo marquee: the track holds two copies, so sliding by -50% loops seamlessly */
+@theme {
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-reverse: marquee 40s linear infinite reverse;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* In-page jumps (menu links) land below the fixed 57px header instead of under it */
+html {
+  scroll-padding-top: 57px;
+}
+@media (min-width: 40rem) {
+  html {
+    scroll-padding-top: 80px;
+  }
+}
+
+/* Snowflake as a Figma-style glass shape (light -45° @ 80%, refraction 18, depth 74,
+   dispersion 100, frost 3, splay 100). The snowflake PNG is the mask, so the blur, tint and
+   edge effects only show inside its shape. The photo itself is layered on top at 30% opacity. */
+.snow-glass {
+  -webkit-mask: url("/snowflake.png") center / contain no-repeat;
+  mask: url("/snowflake.png") center / contain no-repeat;
+  background: rgb(255 255 255 / 0.18);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  /* Chromium: real refraction of the text behind (SVG filter). Others keep the blur above. */
+  backdrop-filter: url(#snow-refract);
+  filter: drop-shadow(1px -1px 0 rgb(255 255 255 / 0.9)) drop-shadow(-1px 1px 0 rgb(120 170 255 / 0.25))
+    drop-shadow(0 4px 8px rgb(110 150 220 / 0.18));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Supplies card: white 10% fill, 6px backdrop blur, 1px inset white edges, 20px corners.
+   No saturate/brightness boost, so the photo behind keeps its own colour. */
+.glass-card {
+  width: 318px;
+  max-width: 100%;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow:
+    inset 1px 1px 1px rgb(255 255 255 / 0.55),
+    inset -1px -1px 1px rgb(255 255 255 / 0.3),
+    /* faint shadow creeping in from the inner edges */
+    inset 0 0 32px 6px rgb(15 40 110 / 0.15);
+}
+
+/* Fade the intro title in when the site opens. */
+@keyframes title-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.title-fade-in {
+  animation: title-fade-in 2.5s cubic-bezier(0.25, 0.1, 0.25, 1) 0.3s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-fade-in {
+    animation: none;
+  }
 }
