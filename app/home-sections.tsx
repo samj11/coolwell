@@ -227,8 +227,8 @@ export function AirCooledChillers() {
         <ScrollZoom><Image
           src="/air-cooled-water-glycol-chiller.png"
           alt="Air-cooled water/glycol chiller"
-          width={4851}
-          height={5469}
+          width={1600}
+          height={1804}
           sizes="(min-width: 640px) 560px, 100vw"
           className="mx-auto h-auto w-[94.2%]"
         /></ScrollZoom>
