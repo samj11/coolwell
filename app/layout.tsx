@@ -18,7 +18,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Coolwell",
+  title: "CoolWell",
   description: "Air conditioning installation, repair and maintenance.",
 };
 
